@@ -1,0 +1,929 @@
+<!-- 正の場所: claude-work/work/xd-shooting-log-ocr-20261210/proto/gas/Index.html（ここはコピー） -->
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>XD撮影記録 読み取り</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+      color: #111111;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-text-size-adjust: 100%;
+    }
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    h1 {
+      font-size: 20px;
+      margin: 0 0 12px 0;
+      font-weight: 700;
+    }
+    .hidden {
+      display: none !important;
+    }
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #d0d7de;
+    }
+    .header-bar h1 {
+      margin: 0;
+    }
+    .btn {
+      display: inline-block;
+      padding: 12px 18px;
+      font-size: 16px;
+      font-weight: 700;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      line-height: 1.3;
+    }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: #1a73e8;
+      color: #ffffff;
+    }
+    .btn-primary:active:not(:disabled) {
+      background: #1558b0;
+    }
+    .btn-secondary {
+      background: #ffffff;
+      color: #111111;
+      border-color: #888888;
+    }
+    .btn-danger {
+      background: #ffffff;
+      color: #c62828;
+      border-color: #c62828;
+    }
+    .btn-full {
+      display: block;
+      width: 100%;
+    }
+    .btn-small {
+      padding: 8px 12px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .field {
+      margin-bottom: 14px;
+    }
+    .field label {
+      display: block;
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .field input[type="text"],
+    .field input[type="password"],
+    .field input[type="date"],
+    .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 16px;
+      font-family: inherit;
+      color: #111111;
+      background: #ffffff;
+      border: 1px solid #888888;
+      border-radius: 4px;
+    }
+    .field textarea {
+      min-height: 180px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+    .date-mode-row {
+      margin-top: 6px;
+      font-size: 16px;
+    }
+    .date-mode-row label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 400;
+      margin: 0;
+    }
+    .date-mode-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+    }
+    .alert-error {
+      color: #c62828;
+      font-weight: 700;
+      margin: 8px 0;
+    }
+    .notice-box {
+      border: 2px solid #c62828;
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      color: #c62828;
+      background: #ffffff;
+    }
+    .notice-box p {
+      margin: 4px 0;
+      font-weight: 700;
+    }
+    .uncertain-note {
+      color: #b71c1c;
+      font-size: 16px;
+      margin: 0 0 12px 0;
+    }
+    .status-bar {
+      padding: 12px;
+      margin: 12px 0;
+      border: 2px solid #1a73e8;
+      border-radius: 6px;
+      font-weight: 700;
+      color: #1a73e8;
+      background: #ffffff;
+    }
+    .result-box {
+      padding: 14px;
+      margin: 16px 0;
+      border: 2px solid #1a73e8;
+      border-radius: 6px;
+      background: #ffffff;
+    }
+    .result-box h2 {
+      font-size: 18px;
+      margin: 0 0 8px 0;
+      color: #1a73e8;
+    }
+    .result-box p {
+      margin: 6px 0;
+      word-break: break-all;
+    }
+    .result-box a {
+      color: #1a73e8;
+      font-weight: 700;
+    }
+    .card {
+      border: 1px solid #999999;
+      border-radius: 6px;
+      padding: 14px;
+      margin: 16px 0;
+      background: #ffffff;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #d0d7de;
+    }
+    .card-title {
+      font-size: 17px;
+      font-weight: 700;
+    }
+    .raw-preview {
+      width: 100%;
+      min-height: 100px;
+      padding: 8px;
+      font-size: 16px;
+      font-family: inherit;
+      border: 1px solid #cccccc;
+      border-radius: 4px;
+      margin: 8px 0 12px 0;
+      background: #ffffff;
+      color: #111111;
+    }
+    .capture-area {
+      margin-bottom: 16px;
+    }
+    .file-input-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+    .hint {
+      font-size: 16px;
+      color: #444444;
+      margin: 6px 0 0 0;
+    }
+    .footer-actions {
+      margin: 24px 0 32px 0;
+      padding-top: 16px;
+      border-top: 1px solid #d0d7de;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- ログイン画面 -->
+    <section id="loginView">
+      <h1>XD撮影記録 読み取り</h1>
+      <p>共有パスワードを入力してください。</p>
+      <form id="loginForm">
+        <div class="field">
+          <label for="pwInput">パスワード</label>
+          <input type="password" id="pwInput" autocomplete="current-password" required>
+        </div>
+        <button type="submit" id="loginBtn" class="btn btn-primary btn-full">ログイン</button>
+        <p id="loginError" class="alert-error hidden"></p>
+      </form>
+    </section>
+
+    <!-- 本画面 -->
+    <section id="mainView" class="hidden">
+      <div class="header-bar">
+        <h1>XD撮影記録 読み取り</h1>
+        <button type="button" id="logoutBtn" class="btn btn-secondary btn-small">終了</button>
+      </div>
+
+      <div class="capture-area">
+        <input type="file" id="photoInput" class="file-input-hidden" accept="image/*" capture="environment">
+        <label for="photoInput" id="captureLabel" class="btn btn-primary btn-full">カメラで紙を撮る</label>
+        <input type="file" id="libraryInput" class="file-input-hidden" accept="image/*" multiple>
+        <label for="libraryInput" id="libraryLabel" class="btn btn-secondary btn-full" style="margin-top:8px">保存した写真から選ぶ</label>
+        <p class="hint">1回最大20枚まで。選んだ順に読み取ります。</p>
+        <details class="hint"><summary>写真やカメラが開かない時</summary>
+          <p>初回はスマホが「カメラ」「写真」へのアクセス許可を聞いてきます。許可してください。</p>
+          <p>iPhone：「すべての写真へのアクセスを許可」か「写真を選択」を選ぶ。断ってしまった時は 設定 → Safari（または Chrome）→ カメラ／写真 を「許可」に。</p>
+          <p>Android：「許可」または「アプリの使用中のみ許可」を選ぶ。断ってしまった時は 設定 → アプリ → Chrome → 権限 → カメラ／写真と動画 を「許可」に。</p>
+          <p>写真はこの画面での読み取りにだけ使い、保存はしません。</p>
+        </details>
+      </div>
+
+      <div id="progressBar" class="status-bar hidden" role="status" aria-live="polite"></div>
+      <div id="globalError" class="alert-error hidden" role="alert"></div>
+      <div id="submitResult" class="result-box hidden" role="status" aria-live="polite"></div>
+
+      <div id="cardsContainer"></div>
+
+      <div class="footer-actions">
+        <button type="button" id="submitBtn" class="btn btn-primary btn-full" disabled>送信（0件）</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      var PW_STORAGE_KEY = "xd_ocr_app_password";
+      var MAX_FILES = 20;
+      var MAX_LONG_EDGE = 1600;
+      var JPEG_QUALITY = 0.85;
+
+      var state = {
+        pw: "",
+        busy: false,
+        nextId: 1,
+        cards: []
+      };
+
+      var loginView = document.getElementById("loginView");
+      var mainView = document.getElementById("mainView");
+      var loginForm = document.getElementById("loginForm");
+      var pwInput = document.getElementById("pwInput");
+      var loginBtn = document.getElementById("loginBtn");
+      var loginError = document.getElementById("loginError");
+      var logoutBtn = document.getElementById("logoutBtn");
+      var photoInput = document.getElementById("photoInput");
+      var captureLabel = document.getElementById("captureLabel");
+      var libraryInput = document.getElementById("libraryInput");
+      var libraryLabel = document.getElementById("libraryLabel");
+      var progressBar = document.getElementById("progressBar");
+      var globalError = document.getElementById("globalError");
+      var submitResult = document.getElementById("submitResult");
+      var cardsContainer = document.getElementById("cardsContainer");
+      var submitBtn = document.getElementById("submitBtn");
+
+      function showError(el, msg) {
+        if (!msg) {
+          el.textContent = "";
+          el.classList.add("hidden");
+        } else {
+          el.textContent = msg;
+          el.classList.remove("hidden");
+        }
+      }
+
+      function setProgress(msg) {
+        if (!msg) {
+          progressBar.textContent = "";
+          progressBar.classList.add("hidden");
+        } else {
+          progressBar.textContent = msg;
+          progressBar.classList.remove("hidden");
+        }
+      }
+
+      // GitHub Pages 等の外部ページから呼ぶ時の Apps Script 入口（doPost）。
+      var GAS_EXEC_URL = "https://script.google.com/macros/s/AKfycbytDZABqPaeIE-6_vERGWixvm9quKSzN0g8vYBxev87-uoczGrSCcoTrvVNwmxTHHIlzA/exec";
+
+      function callGas(fnName) {
+        var args = Array.prototype.slice.call(arguments, 1);
+        if (typeof google === "undefined" || !google.script || !google.script.run) {
+          // 外部ページ：Cookie を送らない fetch（複数 Google アカウントでも開ける）。text/plain で CORS 事前確認を避ける
+          return fetch(GAS_EXEC_URL, {
+            method: "POST",
+            credentials: "omit",
+            redirect: "follow",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ fn: fnName, args: args }),
+          })
+            .then(function (res) {
+              if (!res.ok) throw new Error("通信エラー（" + res.status + "）");
+              return res.json();
+            })
+            .then(function (data) {
+              if (!data || data.ok !== true) throw new Error((data && data.error) || "処理に失敗しました。");
+              return data.result;
+            });
+        }
+        return new Promise(function (resolve, reject) {
+          var runner = google.script.run
+            .withSuccessHandler(resolve)
+            .withFailureHandler(function (err) {
+              reject(new Error(err && err.message ? err.message : String(err)));
+            });
+          runner[fnName].apply(runner, args);
+        });
+      }
+
+      function buildContentD(lines, continued) {
+        if (!Array.isArray(lines) || lines.length === 0) {
+          return "";
+        }
+        var out = [];
+        for (var i = 0; i < lines.length; i++) {
+          var line = lines[i] || {};
+          var time = String(line.time || "").trim();
+          var name = String(line.name || "")
+            .trim()
+            .replace(/[\s\u3000]+/g, " ");
+          var party = String(line.party || "").trim();
+
+          var body = name;
+          if (party) {
+            body += "（" + party + "）";
+          }
+
+          var text = "";
+          if (i === 0 && continued) {
+            if (!time || time === "つづき") {
+              text = body ? "つづき\u3000" + body : "つづき";
+            } else {
+              text = body ? "つづき\u3000" + time + "\u3000" + body : "つづき\u3000" + time;
+            }
+          } else if (time) {
+            text = body ? time + "\u3000" + body : time;
+          } else {
+            text = body;
+          }
+
+          if (text) {
+            out.push(text);
+          }
+        }
+        return out.join("\n");
+      }
+
+      function resizeImageToJpegBase64(file) {
+        return new Promise(function (resolve, reject) {
+          var url = URL.createObjectURL(file);
+          var img = new Image();
+          img.onload = function () {
+            try {
+              var w = img.naturalWidth || img.width;
+              var h = img.naturalHeight || img.height;
+              var scale = 1;
+              if (Math.max(w, h) > MAX_LONG_EDGE) {
+                scale = MAX_LONG_EDGE / Math.max(w, h);
+              }
+              var tw = Math.max(1, Math.round(w * scale));
+              var th = Math.max(1, Math.round(h * scale));
+
+              var canvas = document.createElement("canvas");
+              canvas.width = tw;
+              canvas.height = th;
+              var ctx = canvas.getContext("2d");
+              ctx.fillStyle = "#ffffff";
+              ctx.fillRect(0, 0, tw, th);
+              ctx.drawImage(img, 0, 0, tw, th);
+
+              var dataUrl = canvas.toDataURL("image/jpeg", JPEG_QUALITY);
+              URL.revokeObjectURL(url);
+              resolve(dataUrl);
+            } catch (e) {
+              URL.revokeObjectURL(url);
+              reject(e);
+            }
+          };
+          img.onerror = function () {
+            URL.revokeObjectURL(url);
+            reject(new Error("画像を読み込めませんでした: " + file.name));
+          };
+          img.src = url;
+        });
+      }
+
+      function downloadTextFile(filename, content) {
+        var blob = new Blob([content || ""], { type: "text/plain;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () {
+          URL.revokeObjectURL(url);
+        }, 1000);
+      }
+
+      function countSendable() {
+        var n = 0;
+        for (var i = 0; i < state.cards.length; i++) {
+          if (state.cards[i].sendable) n++;
+        }
+        return n;
+      }
+
+      function updateControls() {
+        var n = countSendable();
+        submitBtn.textContent = "送信（" + n + "件）";
+        submitBtn.disabled = state.busy || n < 1 || n > MAX_FILES;
+        photoInput.disabled = state.busy;
+        libraryInput.disabled = state.busy;
+        libraryLabel.style.opacity = state.busy ? "0.5" : "1";
+        libraryLabel.style.pointerEvents = state.busy ? "none" : "auto";
+        if (state.busy) {
+          captureLabel.style.opacity = "0.5";
+          captureLabel.style.pointerEvents = "none";
+        } else {
+          captureLabel.style.opacity = "1";
+          captureLabel.style.pointerEvents = "auto";
+        }
+      }
+
+      function removeCard(cardId) {
+        state.cards = state.cards.filter(function (c) {
+          return c.id !== cardId;
+        });
+        renderCards();
+      }
+
+      function renderCards() {
+        cardsContainer.innerHTML = "";
+
+        for (var i = 0; i < state.cards.length; i++) {
+          (function (card, index) {
+            var cardEl = document.createElement("div");
+            cardEl.className = "card";
+
+            var header = document.createElement("div");
+            header.className = "card-header";
+
+            var title = document.createElement("div");
+            title.className = "card-title";
+            title.textContent = (index + 1) + "枚目";
+            if (card.fileName) {
+              title.textContent += "（" + card.fileName + "）";
+            }
+
+            var removeBtn = document.createElement("button");
+            removeBtn.type = "button";
+            removeBtn.className = "btn btn-danger btn-small";
+            removeBtn.textContent = "この紙を外す";
+            removeBtn.addEventListener("click", function () {
+              removeCard(card.id);
+            });
+
+            header.appendChild(title);
+            header.appendChild(removeBtn);
+            cardEl.appendChild(header);
+
+            if (card.error) {
+              var errBox = document.createElement("div");
+              errBox.className = "notice-box";
+              var ep = document.createElement("p");
+              ep.textContent = "読み取りエラー：" + card.error;
+              errBox.appendChild(ep);
+              cardEl.appendChild(errBox);
+              cardsContainer.appendChild(cardEl);
+              return;
+            }
+
+            if (!card.formatOk) {
+              var fmtBox = document.createElement("div");
+              fmtBox.className = "notice-box";
+              var fp = document.createElement("p");
+              fp.textContent = "書式が違うので手入力してください（この紙は送信対象外です）";
+              fmtBox.appendChild(fp);
+              cardEl.appendChild(fmtBox);
+
+              var rawArea = document.createElement("textarea");
+              rawArea.className = "raw-preview";
+              rawArea.readOnly = true;
+              rawArea.value = card.rawText || "";
+              cardEl.appendChild(rawArea);
+
+              var dlBtn = document.createElement("button");
+              dlBtn.type = "button";
+              dlBtn.className = "btn btn-secondary btn-full";
+              dlBtn.textContent = "読めた文字を .txt でダウンロード";
+              dlBtn.addEventListener("click", function () {
+                var base = "ocr_raw_" + (index + 1) + ".txt";
+                downloadTextFile(base, card.rawText || "");
+              });
+              cardEl.appendChild(dlBtn);
+
+              cardsContainer.appendChild(cardEl);
+              return;
+            }
+
+            if (card.unmatched && card.unmatched.length > 0) {
+              var warnBox = document.createElement("div");
+              warnBox.className = "notice-box";
+              for (var u = 0; u < card.unmatched.length; u++) {
+                var item = card.unmatched[u];
+                var wp = document.createElement("p");
+                wp.textContent =
+                  "照合できない名前：" +
+                  item.name +
+                  "（" +
+                  (item.lineIndex + 1) +
+                  "行目）→ 確認して直してください";
+                warnBox.appendChild(wp);
+              }
+              cardEl.appendChild(warnBox);
+            }
+
+            if (card.uncertainLines && card.uncertainLines.length > 0) {
+              var unNote = document.createElement("p");
+              unNote.className = "uncertain-note";
+              unNote.textContent =
+                "読み取りが不確かな行：" + card.uncertainLines.join("、");
+              cardEl.appendChild(unNote);
+            }
+
+            // A: ディスクNo
+            var fieldA = document.createElement("div");
+            fieldA.className = "field";
+            var labelA = document.createElement("label");
+            labelA.textContent = "A ディスクNo";
+            var inputA = document.createElement("input");
+            inputA.type = "text";
+            inputA.value = card.A;
+            inputA.addEventListener("input", function () {
+              card.A = inputA.value;
+            });
+            fieldA.appendChild(labelA);
+            fieldA.appendChild(inputA);
+            cardEl.appendChild(fieldA);
+
+            // B: 収録日
+            var fieldB = document.createElement("div");
+            fieldB.className = "field";
+            var labelB = document.createElement("label");
+            labelB.textContent = "B 収録日";
+            var inputB = document.createElement("input");
+            inputB.type = card.isMultiDate ? "text" : "date";
+            inputB.placeholder = card.isMultiDate ? "例: 2026/12/2・3" : "";
+            inputB.value = card.isMultiDate ? card.BText : card.BDate;
+            inputB.addEventListener("input", function () {
+              if (card.isMultiDate) {
+                card.BText = inputB.value;
+              } else {
+                card.BDate = inputB.value;
+              }
+            });
+
+            var modeRow = document.createElement("div");
+            modeRow.className = "date-mode-row";
+            var modeLabel = document.createElement("label");
+            var modeCheck = document.createElement("input");
+            modeCheck.type = "checkbox";
+            modeCheck.checked = card.isMultiDate;
+            modeCheck.addEventListener("change", function () {
+              card.isMultiDate = modeCheck.checked;
+              renderCards();
+            });
+            modeLabel.appendChild(modeCheck);
+            modeLabel.appendChild(document.createTextNode("複数日・文字で入力する"));
+            modeRow.appendChild(modeLabel);
+
+            fieldB.appendChild(labelB);
+            fieldB.appendChild(inputB);
+            fieldB.appendChild(modeRow);
+            cardEl.appendChild(fieldB);
+
+            // C: タイトル
+            var fieldC = document.createElement("div");
+            fieldC.className = "field";
+            var labelC = document.createElement("label");
+            labelC.textContent = "C タイトル";
+            var inputC = document.createElement("input");
+            inputC.type = "text";
+            inputC.value = card.C;
+            inputC.addEventListener("input", function () {
+              card.C = inputC.value;
+            });
+            fieldC.appendChild(labelC);
+            fieldC.appendChild(inputC);
+            cardEl.appendChild(fieldC);
+
+            // D: 収録内容
+            var fieldD = document.createElement("div");
+            fieldD.className = "field";
+            var labelD = document.createElement("label");
+            labelD.textContent = "D 収録内容";
+            var inputD = document.createElement("textarea");
+            inputD.value = card.D;
+            var lineCount = (card.D.match(/\n/g) || []).length + 1;
+            inputD.rows = Math.max(6, Math.min(20, lineCount + 1));
+            inputD.addEventListener("input", function () {
+              card.D = inputD.value;
+            });
+            fieldD.appendChild(labelD);
+            fieldD.appendChild(inputD);
+            cardEl.appendChild(fieldD);
+
+            cardsContainer.appendChild(cardEl);
+          })(state.cards[i], i);
+        }
+
+        updateControls();
+      }
+
+      function createCardFromOcr(fileName, res) {
+        var id = state.nextId++;
+        if (!res || !res.ok || !res.sheet) {
+          return {
+            id: id,
+            fileName: fileName,
+            sendable: false,
+            formatOk: false,
+            error: (res && res.error) || "読み取りに失敗しました。",
+            rawText: ""
+          };
+        }
+
+        var s = res.sheet;
+        if (!s.format_ok) {
+          return {
+            id: id,
+            fileName: fileName,
+            sendable: false,
+            formatOk: false,
+            error: null,
+            rawText: s.raw_text || ""
+          };
+        }
+
+        var iso = typeof s.date_iso === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s.date_iso.trim())
+          ? s.date_iso.trim()
+          : "";
+        var multiText = (s.date_multi || s.date_text || "").trim();
+        var isMulti = !iso;
+
+        var uncertainLines = [];
+        var lines = Array.isArray(s.lines) ? s.lines : [];
+        for (var i = 0; i < lines.length; i++) {
+          if (lines[i] && lines[i].uncertain) {
+            uncertainLines.push((i + 1) + "行目（" + (lines[i].name || "") + "）");
+          }
+        }
+
+        return {
+          id: id,
+          fileName: fileName,
+          sendable: true,
+          formatOk: true,
+          error: null,
+          A: (s.disk_no || "").trim(),
+          isMultiDate: isMulti,
+          BDate: iso,
+          BText: multiText,
+          C: (s.title || "").trim(),
+          D: buildContentD(lines, Boolean(s.continued)),
+          unmatched: Array.isArray(res.unmatched) ? res.unmatched : [],
+          uncertainLines: uncertainLines,
+          rawText: s.raw_text || ""
+        };
+      }
+
+      function handlePhotosSelected(fileList) {
+        if (!fileList || fileList.length === 0) return;
+
+        showError(globalError, "");
+        submitResult.classList.add("hidden");
+
+        var files = Array.prototype.slice.call(fileList);
+        if (files.length > MAX_FILES) {
+          showError(globalError, "1回に選択できるのは最大" + MAX_FILES + "枚です。先頭" + MAX_FILES + "枚だけ読み込みます。");
+          files = files.slice(0, MAX_FILES);
+        }
+
+        state.busy = true;
+        updateControls();
+
+        var total = files.length;
+        var seq = Promise.resolve();
+
+        files.forEach(function (file, idx) {
+          seq = seq.then(function () {
+            setProgress((idx + 1) + "/" + total + " 読み取り中");
+            return resizeImageToJpegBase64(file)
+              .then(function (dataUrl) {
+                return callGas("ocrImage", state.pw, dataUrl);
+              })
+              .then(function (res) {
+                state.cards.push(createCardFromOcr(file.name, res));
+                renderCards();
+              })
+              .catch(function (err) {
+                state.cards.push({
+                  id: state.nextId++,
+                  fileName: file.name,
+                  sendable: false,
+                  formatOk: false,
+                  error: err && err.message ? err.message : String(err),
+                  rawText: ""
+                });
+                renderCards();
+              });
+          });
+        });
+
+        seq.then(function () {
+          state.busy = false;
+          setProgress("");
+          photoInput.value = "";
+          libraryInput.value = "";
+          updateControls();
+        });
+      }
+
+      function handleSubmit() {
+        showError(globalError, "");
+
+        var sendCards = state.cards.filter(function (c) {
+          return c.sendable;
+        });
+        if (sendCards.length < 1 || sendCards.length > MAX_FILES) {
+          showError(globalError, "送信できる件数は 1〜" + MAX_FILES + " 件です。");
+          return;
+        }
+
+        var rows = [];
+        for (var i = 0; i < sendCards.length; i++) {
+          var c = sendCards[i];
+          var bVal = c.isMultiDate
+            ? c.BText.trim()
+            : (c.BDate ? { date: c.BDate } : "");
+          rows.push({
+            A: c.A.trim(),
+            B: bVal,
+            C: c.C.trim(),
+            D: c.D
+          });
+        }
+
+        if (!window.confirm(rows.length + "件を素材リストへ追加して新しいファイルを作成します。よろしいですか？")) {
+          return;
+        }
+
+        state.busy = true;
+        setProgress("送信中...");
+        updateControls();
+
+        callGas("submitRows", state.pw, rows)
+          .then(function (res) {
+            state.busy = false;
+            setProgress("");
+            submitResult.innerHTML = "";
+
+            var h2 = document.createElement("h2");
+            h2.textContent = "新しいファイルを作成しました";
+            var p1 = document.createElement("p");
+            p1.textContent = "ファイル名：" + res.name;
+            var p2 = document.createElement("p");
+            p2.textContent = "追加した行：" + res.firstRow + "行目〜" + res.lastRow + "行目";
+            var p3 = document.createElement("p");
+            var link = document.createElement("a");
+            link.href = res.url;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = "Google ドライブで開く";
+            p3.appendChild(link);
+
+            submitResult.appendChild(h2);
+            submitResult.appendChild(p1);
+            submitResult.appendChild(p2);
+            submitResult.appendChild(p3);
+            submitResult.classList.remove("hidden");
+            submitResult.scrollIntoView({ behavior: "smooth" });
+            updateControls();
+          })
+          .catch(function (err) {
+            state.busy = false;
+            setProgress("");
+            showError(globalError, "送信エラー：" + (err && err.message ? err.message : String(err)));
+            updateControls();
+          });
+      }
+
+      function enterMain(pw) {
+        state.pw = pw;
+        try {
+          sessionStorage.setItem(PW_STORAGE_KEY, pw);
+        } catch (e) {
+          // sessionStorage 不可環境ではメモリのみ保持
+        }
+        loginView.classList.add("hidden");
+        mainView.classList.remove("hidden");
+        updateControls();
+      }
+
+      function tryLogin(pw, isAuto) {
+        showError(loginError, "");
+        loginBtn.disabled = true;
+        callGas("login", pw)
+          .then(function () {
+            loginBtn.disabled = false;
+            enterMain(pw);
+          })
+          .catch(function (err) {
+            loginBtn.disabled = false;
+            try {
+              sessionStorage.removeItem(PW_STORAGE_KEY);
+            } catch (e) {}
+            if (!isAuto) {
+              showError(loginError, err && err.message ? err.message : "ログインできませんでした。");
+            }
+          });
+      }
+
+      loginForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var pw = pwInput.value;
+        if (!pw) return;
+        tryLogin(pw, false);
+      });
+
+      logoutBtn.addEventListener("click", function () {
+        state.pw = "";
+        state.cards = [];
+        try {
+          sessionStorage.removeItem(PW_STORAGE_KEY);
+        } catch (e) {}
+        cardsContainer.innerHTML = "";
+        submitResult.classList.add("hidden");
+        showError(globalError, "");
+        setProgress("");
+        pwInput.value = "";
+        mainView.classList.add("hidden");
+        loginView.classList.remove("hidden");
+      });
+
+      libraryInput.addEventListener("change", function () {
+        handlePhotosSelected(libraryInput.files);
+      });
+      photoInput.addEventListener("change", function () {
+        handlePhotosSelected(photoInput.files);
+      });
+
+      submitBtn.addEventListener("click", handleSubmit);
+
+      // 同一タブ再読み込み時は sessionStorage のパスワードで自動ログイン試行
+      try {
+        var savedPw = sessionStorage.getItem(PW_STORAGE_KEY);
+        if (savedPw) {
+          tryLogin(savedPw, true);
+        }
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>
